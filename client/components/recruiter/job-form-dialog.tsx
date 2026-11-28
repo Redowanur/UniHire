@@ -91,17 +91,18 @@ function formFromJob(job: JobDetail): JobForm {
     vacancy: String(job.vacancy),
     location: job.location,
     description: job.description,
-    responsibilities: job.responsibilities.join(", "),
-    requirements: job.requirements.join(", "),
-    skills: job.skills.join(", "),
-    benefits: job.benefits.join(", "),
+    responsibilities: job.responsibilities.join("\n"),
+    requirements: job.requirements.join("\n"),
+    skills: job.skills.join("\n"),
+    benefits: job.benefits.join("\n"),
   };
 }
 
+/** One point per line. A leading "-", "*" or bullet the recruiter typed is dropped. */
 function splitList(value: string): string[] {
   return value
-    .split(",")
-    .map((item) => item.trim())
+    .split(/\r?\n/)
+    .map((item) => item.replace(/^\s*[-*\u2022]\s+/, "").trim())
     .filter(Boolean);
 }
 
@@ -305,8 +306,14 @@ function JobFormBody({
               ["benefits", "Benefits"],
             ] as const
           ).map(([key, label]) => (
-            <Field key={key} label={`${label} (comma-separated)`}>
-              <Input required value={form[key]} onChange={(event) => set(key, event.target.value)} />
+            <Field key={key} label={`${label} (one per line)`}>
+              <Textarea
+                required
+                rows={4}
+                placeholder={"One point per line"}
+                value={form[key]}
+                onChange={(event) => set(key, event.target.value)}
+              />
             </Field>
           ))}
         </div>
